@@ -1,0 +1,1153 @@
+{
+  "info": {
+    "_postman_id": "b009115b-e10f-43b4-8531-2ff0d77436a2",
+    "name": "UTS Pemrograman API",
+    "description": "Collection UTS Pemrograman API: REST API Toko Online (kategori dan produk).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "59053878",
+    "_collection_link": "https://go.postman.co/collection/59053878-b009115b-e10f-43b4-8531-2ff0d77436a2?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "1-Alur Utama",
+      "item": [
+        {
+          "name": "S01",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });\npm.test(\"Data kategori terbentuk dan id disimpan\", function () {\n  const j = pm.response.json();\n  pm.expect(j.status).to.eql(\"success\");\n  pm.expect(j.data.id).to.be.a(\"number\");\n  pm.expect(j.data.nama_kategori).to.include(\"Kategori UTS\");\n  pm.environment.set(\"kategoriId\", j.data.id);\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_kategori\": \"Kategori UTS {{$timestamp}}\",\n  \"deskripsi\": \"Kategori untuk pengujian API UTS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/kategori",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kategori"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "S02",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });\npm.test(\"Produk terbentuk, deleted_at null, id disimpan\", function () {\n  const d = pm.response.json().data;\n  pm.expect(d.id).to.be.a(\"number\");\n  pm.expect(d.deleted_at).to.eql(null);\n  pm.expect(d.kategori_id).to.eql(Number(pm.environment.get(\"kategoriId\")));\n  pm.environment.set(\"produkId\", d.id);\n  pm.collectionVariables.set(\"kodeProduk\", d.kode_produk);\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kategori_id\": {{kategoriId}},\n  \"kode_produk\": \"UTS-{{$timestamp}}\",\n  \"nama_produk\": \"Produk Uji UTS\",\n  \"harga\": 150000,\n  \"stok\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/produk",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "produk"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "S03",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });\npm.test(\"id sama dengan produkId\", function () {\n  pm.expect(pm.response.json().data.id).to.eql(Number(pm.environment.get(\"produkId\")));\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/produk/{{produkId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "produk",
+                "{{produkId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "S04",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });\npm.test(\"count minimal 1 dan memuat produk S02\", function () {\n  const j = pm.response.json();\n  pm.expect(j.count).to.be.at.least(1);\n  const ids = j.data.map(p => p.id);\n  pm.expect(ids).to.include(Number(pm.environment.get(\"produkId\")));\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/kategori/{{kategoriId}}/produk",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kategori",
+                "{{kategoriId}}",
+                "produk"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "S05",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });\npm.test(\"Seluruh field berubah sesuai body\", function () {\n  const sent = JSON.parse(pm.variables.replaceIn(pm.request.body.raw));\n  const d = pm.response.json().data;\n  pm.expect(d.kategori_id).to.eql(sent.kategori_id);\n  pm.expect(d.kode_produk).to.eql(sent.kode_produk);\n  pm.expect(d.nama_produk).to.eql(sent.nama_produk);\n  pm.expect(d.harga).to.eql(sent.harga);\n  pm.expect(d.stok).to.eql(sent.stok);\n  pm.collectionVariables.set(\"kodeProduk\", d.kode_produk);\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kategori_id\": {{kategoriId}},\n  \"kode_produk\": \"UTS-PUT-{{$timestamp}}\",\n  \"nama_produk\": \"Produk Uji UTS Revisi\",\n  \"harga\": 170000,\n  \"stok\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/produk/{{produkId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "produk",
+                "{{produkId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "S06",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });\npm.test(\"Hanya stok yang berubah\", function () {\n  const d = pm.response.json().data;\n  pm.expect(d.stok).to.eql(40);\n  pm.expect(d.nama_produk).to.eql(\"Produk Uji UTS Revisi\");\n  pm.expect(d.harga).to.eql(170000);\n  pm.expect(d.kode_produk).to.eql(pm.collectionVariables.get(\"kodeProduk\"));\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stok\": 40\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/produk/{{produkId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "produk",
+                "{{produkId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "S07",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", function () { pm.response.to.have.status(204); });\npm.test(\"Tanpa body\", function () { pm.expect(pm.response.text()).to.eql(\"\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/produk/{{produkId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "produk",
+                "{{produkId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "S08",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });\npm.test(\"Respons error: status 'error' dan message tidak kosong\", function () {\n  const j = pm.response.json();\n  pm.expect(j.status).to.eql(\"error\");\n  pm.expect(j.message).to.be.a(\"string\").and.not.empty;\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/produk/{{produkId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "produk",
+                "{{produkId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "S09",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });\npm.test(\"Tidak memuat produkId\", function () {\n  const ids = pm.response.json().data.map(p => p.id);\n  pm.expect(ids).to.not.include(Number(pm.environment.get(\"produkId\")));\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/produk",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "produk"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "S10",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });\npm.test(\"deleted_at kembali null\", function () {\n  pm.expect(pm.response.json().data.deleted_at).to.eql(null);\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/produk/{{produkId}}/restore",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "produk",
+                "{{produkId}}",
+                "restore"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "S11",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });\npm.test(\"Data muncul lagi\", function () {\n  pm.expect(pm.response.json().data.id).to.eql(Number(pm.environment.get(\"produkId\")));\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/produk/{{produkId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "produk",
+                "{{produkId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "S12",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", function () { pm.response.to.have.status(409); });\npm.test(\"Respons error: status 'error' dan message tidak kosong\", function () {\n  const j = pm.response.json();\n  pm.expect(j.status).to.eql(\"error\");\n  pm.expect(j.message).to.be.a(\"string\").and.not.empty;\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/kategori/{{kategoriId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kategori",
+                "{{kategoriId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "S13",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });\npm.test(\"Id kategori sementara disimpan\", function () {\n  const d = pm.response.json().data;\n  pm.expect(d.id).to.be.a(\"number\");\n  pm.environment.set(\"kategoriSementaraId\", d.id);\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_kategori\": \"Kategori Sementara {{$timestamp}}\",\n  \"deskripsi\": \"Kategori untuk pengujian S13 sampai S15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/kategori",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kategori"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "S14",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", function () { pm.response.to.have.status(204); });\npm.test(\"Tanpa body\", function () { pm.expect(pm.response.text()).to.eql(\"\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/kategori/{{kategoriSementaraId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kategori",
+                "{{kategoriSementaraId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "S15",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });\npm.test(\"Respons error: status 'error' dan message tidak kosong\", function () {\n  const j = pm.response.json();\n  pm.expect(j.status).to.eql(\"error\");\n  pm.expect(j.message).to.be.a(\"string\").and.not.empty;\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/kategori/{{kategoriSementaraId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kategori",
+                "{{kategoriSementaraId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2-Skenario Error",
+      "item": [
+        {
+          "name": "N01",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });\npm.test(\"Respons error: status 'error' dan message tidak kosong\", function () {\n  const j = pm.response.json();\n  pm.expect(j.status).to.eql(\"error\");\n  pm.expect(j.message).to.be.a(\"string\").and.not.empty;\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_kategori\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/kategori",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kategori"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N02",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", function () { pm.response.to.have.status(409); });\npm.test(\"Respons error: status 'error' dan message tidak kosong\", function () {\n  const j = pm.response.json();\n  pm.expect(j.status).to.eql(\"error\");\n  pm.expect(j.message).to.be.a(\"string\").and.not.empty;\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_kategori\": \"Elektronik\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/kategori",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "kategori"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N03",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });\npm.test(\"Respons error: status 'error' dan message tidak kosong\", function () {\n  const j = pm.response.json();\n  pm.expect(j.status).to.eql(\"error\");\n  pm.expect(j.message).to.be.a(\"string\").and.not.empty;\n});\npm.test(\"errors berisi dua pesan\", function () {\n  const e = pm.response.json().errors;\n  pm.expect(e).to.be.an(\"array\").with.lengthOf(2);\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kategori_id\": {{kategoriId}},\n  \"kode_produk\": \"ERR-{{$timestamp}}\",\n  \"nama_produk\": \"Produk Salah\",\n  \"harga\": -5,\n  \"stok\": \"banyak\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/produk",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "produk"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N04",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422\", function () { pm.response.to.have.status(422); });\npm.test(\"Respons error: status 'error' dan message tidak kosong\", function () {\n  const j = pm.response.json();\n  pm.expect(j.status).to.eql(\"error\");\n  pm.expect(j.message).to.be.a(\"string\").and.not.empty;\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kategori_id\": 99999,\n  \"kode_produk\": \"ERR-{{$timestamp}}\",\n  \"nama_produk\": \"Produk Tanpa Kategori\",\n  \"harga\": 10000,\n  \"stok\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/produk",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "produk"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N05",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", function () { pm.response.to.have.status(409); });\npm.test(\"Respons error: status 'error' dan message tidak kosong\", function () {\n  const j = pm.response.json();\n  pm.expect(j.status).to.eql(\"error\");\n  pm.expect(j.message).to.be.a(\"string\").and.not.empty;\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kategori_id\": {{kategoriId}},\n  \"kode_produk\": \"PRD-001\",\n  \"nama_produk\": \"Produk Kode Kembar\",\n  \"harga\": 10000,\n  \"stok\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/produk",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "produk"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N06",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });\npm.test(\"Respons error: status 'error' dan message tidak kosong\", function () {\n  const j = pm.response.json();\n  pm.expect(j.status).to.eql(\"error\");\n  pm.expect(j.message).to.be.a(\"string\").and.not.empty;\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_produk\": \"Baru\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/produk/{{produkId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "produk",
+                "{{produkId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N07",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });\npm.test(\"Respons error: status 'error' dan message tidak kosong\", function () {\n  const j = pm.response.json();\n  pm.expect(j.status).to.eql(\"error\");\n  pm.expect(j.message).to.be.a(\"string\").and.not.empty;\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/produk/{{produkId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "produk",
+                "{{produkId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N08",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", function () { pm.response.to.have.status(409); });\npm.test(\"Respons error: status 'error' dan message tidak kosong\", function () {\n  const j = pm.response.json();\n  pm.expect(j.status).to.eql(\"error\");\n  pm.expect(j.message).to.be.a(\"string\").and.not.empty;\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kode_produk\": \"PRD-001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/produk/{{produkId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "produk",
+                "{{produkId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N09",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });\npm.test(\"Respons error: status 'error' dan message tidak kosong\", function () {\n  const j = pm.response.json();\n  pm.expect(j.status).to.eql(\"error\");\n  pm.expect(j.message).to.be.a(\"string\").and.not.empty;\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/produk/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "produk",
+                "abc"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N10",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });\npm.test(\"Respons error: status 'error' dan message tidak kosong\", function () {\n  const j = pm.response.json();\n  pm.expect(j.status).to.eql(\"error\");\n  pm.expect(j.message).to.be.a(\"string\").and.not.empty;\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/produk/99999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "produk",
+                "99999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N11",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });\npm.test(\"Respons error: status 'error' dan message tidak kosong\", function () {\n  const j = pm.response.json();\n  pm.expect(j.status).to.eql(\"error\");\n  pm.expect(j.message).to.be.a(\"string\").and.not.empty;\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/produk/99999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "produk",
+                "99999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N12 (request pertama)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/produk/{{produkId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "produk",
+                "{{produkId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N12 (request kedua)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });\npm.test(\"Respons error: status 'error' dan message tidak kosong\", function () {\n  const j = pm.response.json();\n  pm.expect(j.status).to.eql(\"error\");\n  pm.expect(j.message).to.be.a(\"string\").and.not.empty;\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/produk/{{produkId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "produk",
+                "{{produkId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N13 (request pertama)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });\npm.test(\"deleted_at kembali null\", function () { pm.expect(pm.response.json().data.deleted_at).to.eql(null); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/produk/{{produkId}}/restore",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "produk",
+                "{{produkId}}",
+                "restore"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N13 (request kedua)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });\npm.test(\"Respons error: status 'error' dan message tidak kosong\", function () {\n  const j = pm.response.json();\n  pm.expect(j.status).to.eql(\"error\");\n  pm.expect(j.message).to.be.a(\"string\").and.not.empty;\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/produk/{{produkId}}/restore",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "produk",
+                "{{produkId}}",
+                "restore"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "N14",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });\npm.test(\"Respons error: status 'error' dan message tidak kosong\", function () {\n  const j = pm.response.json();\n  pm.expect(j.status).to.eql(\"error\");\n  pm.expect(j.message).to.be.a(\"string\").and.not.empty;\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kategori_id\": 1,\n  \"kode_produk\": \"JSON-RUSAK\",\n  \"nama_produk\": \"Produk JSON Rusak\",\n  \"harga\": 10000,\n  \"stok\": 5,\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/produk",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "produk"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3-Bukti Delete",
+      "item": [],
+      "description": "Folder ini sengaja tanpa request. Bukti diambil langsung di PostgreSQL (psql atau pgAdmin) dan ditangkap layar.\n\n1. Setelah S07: SELECT id, kode_produk, deleted_at FROM produk WHERE id = <produkId>;  (baris ada, deleted_at terisi)\n2. Setelah S10: SELECT id, kode_produk, deleted_at FROM produk WHERE id = <produkId>;  (deleted_at NULL)\n3. Setelah S14: SELECT * FROM kategori WHERE id = <kategoriSementaraId>;  (0 baris)\n\nJalankan Runner sampai S07, S10, S14 satu per satu (atau jalankan request manual) agar keadaannya bisa ditangkap."
+    }
+  ],
+  "variable": [
+    {
+      "key": "kodeProduk",
+      "value": ""
+    }
+  ]
+}
