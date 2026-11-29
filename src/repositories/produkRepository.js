@@ -1,7 +1,17 @@
-const pool = require('../config/db');
+const pool = require("../config/db");
 
 class ProdukRepository {
-  async findAll() {
+  async findAll(kategoriId = null) {
+    if (kategoriId !== null) {
+      const sql = `
+        SELECT * FROM produk
+        WHERE deleted_at IS NULL AND kategori_id = $1
+        ORDER BY id
+      `;
+      const { rows } = await pool.query(sql, [kategoriId]);
+      return rows;
+    }
+
     const sql = `
       SELECT * FROM produk
       WHERE deleted_at IS NULL
@@ -9,6 +19,15 @@ class ProdukRepository {
     `;
     const { rows } = await pool.query(sql);
     return rows;
+  }
+
+    async findAnyById(id) {
+    const sql = `
+      SELECT * FROM produk
+      WHERE id = $1
+    `;
+    const { rows } = await pool.query(sql, [id]);
+    return rows[0] || null;
   }
 
   async findById(id) {
@@ -58,10 +77,16 @@ class ProdukRepository {
   }
 
   async update(id, body) {
-    const diizinkan = ['kategori_id', 'kode_produk', 'nama_produk', 'harga', 'stok'];
+    const diizinkan = [
+      "kategori_id",
+      "kode_produk",
+      "nama_produk",
+      "harga",
+      "stok",
+    ];
     const kunci = Object.keys(body).filter((k) => diizinkan.includes(k));
 
-    const setClause = kunci.map((k, idx) => `${k} = $${idx + 1}`).join(', ');
+    const setClause = kunci.map((k, idx) => `${k} = $${idx + 1}`).join(", ");
     const values = [...kunci.map((k) => body[k]), id];
 
     const sql = `
@@ -93,6 +118,15 @@ class ProdukRepository {
     `;
     const { rows } = await pool.query(sql, [id]);
     return rows[0] || null;
+  }
+
+    async hardDelete(id) {
+    const sql = `
+      DELETE FROM produk
+      WHERE id = $1 AND deleted_at IS NOT NULL
+    `;
+    const { rowCount } = await pool.query(sql, [id]);
+    return rowCount > 0;
   }
 }
 

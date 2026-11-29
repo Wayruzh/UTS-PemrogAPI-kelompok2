@@ -21,7 +21,7 @@ function tanganiErrorProduk(err, res, next) {
 
 exports.getAll = async (req, res, next) => {
   try {
-    const data = await produkRepo.findAll();
+    const data = await produkRepo.findAll(req.kategoriIdFilter ?? null);
     res.status(200).json({
       status: 'success',
       message: 'Daftar produk aktif berhasil diambil',
@@ -171,6 +171,32 @@ exports.restore = async (req, res, next) => {
       message: 'Produk berhasil dipulihkan',
       data,
     });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.removePermanent = async (req, res, next) => {
+  try {
+    const id = req.id;
+    const produk = await produkRepo.findAnyById(id);
+
+    if (!produk) {
+      return res.status(404).json({
+        status: 'error',
+        message: `Produk id ${id} tidak ditemukan`,
+      });
+    }
+
+    if (produk.deleted_at === null) {
+      return res.status(409).json({
+        status: 'error',
+        message: 'Produk masih aktif. Lakukan soft delete terlebih dahulu sebelum hapus permanen',
+      });
+    }
+
+    await produkRepo.hardDelete(id);
+    res.status(204).send();
   } catch (err) {
     next(err);
   }
