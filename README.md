@@ -256,6 +256,26 @@ Respons `201` (POST):
 
 **DELETE `/api/produk/:id`** dan **PATCH `/api/produk/:id/restore`** tidak memerlukan body. Soft delete membalas `204` tanpa body, restore membalas `200` dengan data produk yang `deleted_at`-nya kembali `null`.
 
+### Nilai tambah
+ 
+| Method | URL | Fungsi | Status |
+| --- | --- | --- | --- |
+| DELETE | `/api/produk/:id/permanent` | Hard delete pada tabel anak, hanya untuk produk yang sudah di-soft delete | 204, 400, 404, 409 |
+| GET | `/api/produk?kategori_id=1` | Daftar produk aktif, difilter berdasarkan kategori | 200, 400 |
+ 
+**DELETE `/api/produk/:id/permanent`**
+ 
+| Kondisi produk | Respons |
+| --- | --- |
+| Sudah di-soft delete | `204` tanpa body, baris dihapus permanen dengan `DELETE FROM` |
+| Masih aktif | `409` dengan pesan agar melakukan soft delete terlebih dahulu |
+| Tidak ada (termasuk setelah dihapus permanen) | `404` |
+| Format id salah | `400` |
+ 
+Produk yang sudah dihapus permanen tidak bisa dipulihkan lagi (`restore` membalas `404`). Setelah semua produk milik sebuah kategori dihapus permanen, kategori tersebut baru dapat di-hard delete (lihat bagian Keputusan Desain nomor 3).
+ 
+**GET `/api/produk?kategori_id=1`** hanya mengembalikan produk aktif milik kategori tersebut, lengkap dengan `count`. Nilai `kategori_id` yang bukan bilangan bulat >= 1 dibalas `400` dengan field `errors`. Kategori yang tidak ada atau tanpa produk tetap dibalas `200` dengan `data` kosong.
+
 ### Ringkasan arti kode status
 
 | Status | Dipakai untuk |
